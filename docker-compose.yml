@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------
+  # Database Service (PostgreSQL)
+  # ---------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: credilio_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-credilio}
+      POSTGRES_USER: ${POSTGRES_USER:-credilio_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-credilio_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-credilio_user} -d ${POSTGRES_DB:-credilio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------
+  # Message Broker & Cache (Redis)
+  # ---------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: credilio_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------
+  # Django API Server (Web)
+  # ---------------------------------------------------------
+  web:
+    build: .
+    container_name: credilio_web
+    restart: always
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+    volumes:
+      - .:/app  # Mount full project for hot-reloading if DEBUG=True, remove or adjust for true production
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-True}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-dev-key-change-in-prod}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-*,localhost,127.0.0.1}
+      - POSTGRES_DB=${POSTGRES_DB:-credilio}
+      - POSTGRES_USER=${POSTGRES_USER:-credilio_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-credilio_pass}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ---------------------------------------------------------
+  # Celery Background Worker
+  # ---------------------------------------------------------
+  worker:
+    build: .
+    container_name: credilio_worker
+    restart: always
+    # Concurrency set to 4. For heavy parsing tasks, process pool is preferred over threads.
+    command: celery -A config worker --loglevel=info --concurrency=4
+    volumes:
+      - .:/app  # Required so the worker can access Excel files placed in /app/data during dev
+      - media_volume:/app/media
+    environment:
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-True}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-dev-key-change-in-prod}
+      - POSTGRES_DB=${POSTGRES_DB:-credilio}
+      - POSTGRES_USER=${POSTGRES_USER:-credilio_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-credilio_pass}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started # Wait for web to run migrations first
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_volume:
+  media_volume:

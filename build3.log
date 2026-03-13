@@ -1,0 +1,109 @@
+﻿docker-compose : 
+--progress is a global 
+compose flag, better 
+use `docker compose 
+--progress xx build ...
+At line:1 char:1
++ docker-compose build 
+--progress=plain 2>&1 
+| Out-File -Encoding 
+utf8  ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (--progress is   
+  a...ss xx build .    
+..:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+time="2026-03-13T23:28:
+59+05:30" 
+level=warning msg="C:\\
+Users\\Lenovo\\OneDrive
+\\Desktop\\Credilio\\do
+cker-compose.yml: the 
+attribute `version` is 
+obsolete, it will be 
+ignored, please remove 
+it to avoid potential 
+confusion"
+ Service web  Building
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [web internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.20kB 0.0s done
+#1 WARN: FromAsCasing: 'as' and 'FROM' keywords' casing do not match (line 4)
+#1 DONE 0.0s
+
+#2 [web internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.5s
+
+#3 [web internal] load .dockerignore
+#3 transferring context: 369B done
+#3 DONE 0.0s
+
+#4 [web internal] load build context
+#4 DONE 0.0s
+
+#5 [web builder 1/5] FROM docker.io/library/python:3.11-slim@sha256:d6e4d224f70f9e0172a06a3a2eba2f768eb146811a349278b38fff3a36463b47
+#5 resolve docker.io/library/python:3.11-slim@sha256:d6e4d224f70f9e0172a06a3a2eba2f768eb146811a349278b38fff3a36463b47 0.1s done
+#5 DONE 0.1s
+
+#4 [web internal] load build context
+#4 transferring context: 2.28kB done
+#4 DONE 0.0s
+
+#6 [web stage-1  4/10] WORKDIR /app
+#6 CACHED
+
+#7 [web builder 2/5] RUN apt-get update && apt-get install -y --no-install-recommends     build-essential     libpq-dev     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [web builder 3/5] WORKDIR /wheels
+#8 CACHED
+
+#9 [web stage-1  2/10] RUN apt-get update && apt-get install -y --no-install-recommends     libpq-dev     netcat-traditional     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [web stage-1  3/10] RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+#10 CACHED
+
+#11 [web builder 4/5] COPY requirements.txt .
+#11 CACHED
+
+#12 [web stage-1  5/10] COPY --from=builder /wheels /wheels
+#12 CACHED
+
+#13 [web builder 5/5] RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+#13 CACHED
+
+#14 [web stage-1  6/10] COPY --from=builder /wheels/requirements.txt .
+#14 CACHED
+
+#15 [web stage-1  7/10] RUN pip install --no-cache-dir /wheels/*     && rm -rf /wheels
+#15 1.900 ERROR: Invalid requirement: '/wheels/requirements.txt'
+#15 1.900 Hint: It looks like a path. The path does exist. The argument you provided (/wheels/requirements.txt) appears to be a requirements file. If that is the case, use the '-r' flag to install the packages specified within it.
+#15 2.037 
+#15 2.037 [notice] A new release of pip is available: 24.0 -> 26.0.1
+#15 2.037 [notice] To update, run: pip install --upgrade pip
+#15 ERROR: process "/bin/sh -c pip install --no-cache-dir /wheels/*     && rm -rf /wheels" did not complete successfully: exit code: 1
+------
+ > [web stage-1  7/10] RUN pip install --no-cache-dir /wheels/*     && rm -rf /wheels:
+1.900 ERROR: Invalid requirement: '/wheels/requirements.txt'
+1.900 Hint: It looks like a path. The path does exist. The argument you provided (/wheels/requirements.txt) appears to be a requirements file. If that is the case, use the '-r' flag to install the packages specified within it.
+2.037 
+2.037 [notice] A new release of pip is available: 24.0 -> 26.0.1
+2.037 [notice] To update, run: pip install --upgrade pip
+------
+failed to solve: 
+process "/bin/sh -c 
+pip install 
+--no-cache-dir 
+/wheels/*     && rm 
+-rf /wheels" did not 
+complete successfully: 
+exit code: 1

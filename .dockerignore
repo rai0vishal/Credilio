@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# Development / Local data
+db.sqlite3
+media/
+data/
+staticfiles/
+
+# Logs
+logs/
+*.log
+
+# Docker
+docker-compose.override.yml

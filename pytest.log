@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+django: version: 4.2.29, settings: config.settings.base (from ini)
+rootdir: /app
+configfile: pytest.ini
+plugins: django-4.12.0
+collecting ... collected 18 items
+
+apps/customers/tests/test_views.py::TestCustomerAPI::test_register_customer_success PASSED [  5%]
+apps/customers/tests/test_views.py::TestCustomerAPI::test_register_duplicate_phone PASSED [ 11%]
+apps/loans/tests/test_eligibility.py::TestLoanEligibilityService::test_high_score_approval PASSED [ 16%]
+apps/loans/tests/test_eligibility.py::TestLoanEligibilityService::test_low_score_rate_correction PASSED [ 22%]
+apps/loans/tests/test_eligibility.py::TestLoanEligibilityService::test_salary_cap_rejection PASSED [ 27%]
+apps/loans/tests/test_loan_views.py::TestLoanAPI::test_create_loan_success PASSED [ 33%]
+apps/loans/tests/test_loan_views.py::TestLoanAPI::test_create_loan_rejected_business_rules PASSED [ 38%]
+apps/loans/tests/test_loan_views.py::TestLoanAPI::test_view_loan_not_found PASSED [ 44%]
+apps/loans/tests/test_loan_views.py::TestLoanAPI::test_view_customer_loans_calculates_remaining PASSED [ 50%]
+apps/loans/tests/test_scoring.py::TestCreditScoringAlgorithm::test_no_history_gets_default_score PASSED [ 55%]
+apps/loans/tests/test_scoring.py::TestCreditScoringAlgorithm::test_hard_override_for_overleveraged PASSED [ 61%]
+apps/loans/tests/test_scoring.py::TestCreditScoringAlgorithm::test_repayment_ratio_calc PASSED [ 66%]
+apps/loans/tests/test_scoring.py::TestCreditScoringAlgorithm::test_volume_utilisation_tiers PASSED [ 72%]
+core/tests/test_finance.py::TestFinanceCalculations::test_calculate_emi_standard PASSED [ 77%]
+core/tests/test_finance.py::TestFinanceCalculations::test_calculate_emi_zero_interest PASSED [ 83%]
+core/tests/test_finance.py::TestFinanceCalculations::test_calculate_emi_edge_cases PASSED [ 88%]
+core/tests/test_finance.py::TestFinanceCalculations::test_calculate_loan_breakdown PASSED [ 94%]
+core/tests/test_finance.py::TestFinanceCalculations::test_is_emi_affordable PASSED [100%]
+
+============================== 18 passed in 2.12s ==============================
